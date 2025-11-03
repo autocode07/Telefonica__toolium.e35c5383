@@ -29,7 +29,7 @@ from toolium.pageelements.text_page_element import Text
 from toolium.pageobjects.common_object import CommonObject
 
 
-class PageElements(CommonObject):
+class PageElements():
     """Class to represent multiple web or mobile page elements
 
     :type locator: (selenium.webdriver.common.by.By or appium.webdriver.common.mobileby.MobileBy, str)
