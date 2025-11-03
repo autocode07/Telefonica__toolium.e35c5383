@@ -118,27 +118,6 @@ class Utils(object):
             except Exception:
                 pass
 
-    def _expected_condition_find_element(self, element):
-        """Tries to find the element, but does not thrown an exception if the element is not found
-
-        :param element: PageElement or element locator as a tuple (locator_type, locator_value) to be found
-        :returns: the web element if it has been found or False
-        :rtype: selenium.webdriver.remote.webelement.WebElement or appium.webdriver.webelement.WebElement
-        """
-        from toolium.pageelements.page_element import PageElement
-        web_element = False
-        try:
-            if isinstance(element, PageElement):
-                # Use _find_web_element() instead of web_element to avoid logging error message
-                element._web_element = None
-                element._find_web_element()
-                web_element = element._web_element
-            elif isinstance(element, tuple):
-                web_element = self.driver_wrapper.driver.find_element(*element)
-        except NoSuchElementException:
-            pass
-        return web_element
-
     def _expected_condition_find_element_visible(self, element):
         """Tries to find the element and checks that it is visible, but does not thrown an exception if the element is
             not found
@@ -251,23 +230,6 @@ class Utils(object):
         """
         return self._wait_until(self._expected_condition_find_element_not_visible, element, timeout)
 
-    def wait_until_first_element_is_found(self, elements, timeout=10):
-        """Search list of elements and wait until one of them is found
-
-        :param elements: list of PageElements or element locators as a tuple (locator_type, locator_value) to be found
-                         sequentially
-        :param timeout: max time to wait
-        :returns: first element found
-        :rtype: toolium.pageelements.PageElement or tuple
-        """
-        try:
-            return self._wait_until(self._expected_condition_find_first_element, elements, timeout)
-        except TimeoutException as exception:
-            msg = 'None of the page elements has been found after %s seconds'
-            self.logger.error(msg, timeout)
-            exception.msg += "\n  {}".format(msg % timeout)
-            raise exception
-
     def wait_until_element_clickable(self, element, timeout=10):
         """Search element and wait until it is clickable
 
@@ -366,27 +328,6 @@ class Utils(object):
         open(filepath, 'wb').write(response.content)
         self.logger.info("Video saved in '%s'", filepath)
         DriverWrappersPool.videos_number += 1
-
-    def is_remote_video_enabled(self, remote_node):
-        """Check if the remote node has the video recorder enabled
-
-        :param remote_node: remote node name
-        :returns: true if it has the video recorder enabled
-        """
-        enabled = False
-        if remote_node:
-            url = '{}/config'.format(self._get_remote_node_url(remote_node))
-            try:
-                response = requests.get(url, timeout=5).json()
-                record_videos = response['config_runtime']['theConfigMap']['video_recording_options'][
-                    'record_test_videos']
-            except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout, KeyError):
-                record_videos = 'false'
-            if record_videos == 'true':
-                # Wait to the video recorder start
-                time.sleep(1)
-                enabled = True
-        return enabled
 
     def get_center(self, element):
         """Get center coordinates of an element
