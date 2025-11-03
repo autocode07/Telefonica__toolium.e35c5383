@@ -104,7 +104,6 @@ class PageElements(CommonObject):
                 page_element = self.page_element_class(self.locator[0], self.locator[1], parent=self.parent,
                                                        order=order)
                 page_element.reset_object(self.driver_wrapper)
-                page_element._web_element = web_element
                 self._page_elements.append(page_element)
         return self._page_elements
 
